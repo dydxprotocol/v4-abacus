@@ -53,7 +53,7 @@ allprojects {
 }
 
 group = "exchange.dydx.abacus"
-version = "1.14.16"
+version = "1.14.17"
 
 repositories {
     google()
