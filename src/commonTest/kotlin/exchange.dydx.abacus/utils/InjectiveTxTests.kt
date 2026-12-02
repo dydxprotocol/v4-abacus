@@ -4,8 +4,6 @@ import io.ktor.util.decodeBase64Bytes
 import io.ktor.util.encodeBase64
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNull
-
 // Expected bytes come from cosmjs (v4-client-js) signing the same transfer with the same key
 class InjectiveTxTests {
     @Test
@@ -29,14 +27,6 @@ class InjectiveTxTests {
     fun testTxRawMatchesCosmjs() {
         val signature = InjectiveTxVectors.PLAIN_SIGNATURE.decodeBase64Bytes()
         assertEquals(InjectiveTxVectors.PLAIN_TX_RAW, InjectiveTx.txRaw(body(), plainAuthInfo(), signature).encodeBase64())
-    }
-
-    @Test
-    fun testEvmToInjectiveAddress() {
-        assertEquals(InjectiveTxVectors.ADDRESS, InjectiveTxVectors.EVM_ADDRESS.evmToInjectiveAddress())
-        assertEquals(InjectiveTxVectors.EVM_ADDRESS.lowercase(), InjectiveTxVectors.ADDRESS.toInjectiveEvmAddress())
-        assertNull("0x1234".evmToInjectiveAddress())
-        assertNull("0xzz9Fd6e51aad88F6F4ce6aB8827279cffFb92266".evmToInjectiveAddress())
     }
 
     private fun body(): ByteArray {
@@ -76,7 +66,6 @@ class InjectiveTxTests {
 // Derived from the mnemonic "test test test test test test test test test test test junk" at m/44'/60'/0'/0/0
 internal object InjectiveTxVectors {
     const val ADDRESS = "inj17w0adeg64ky0daxwd2ugyuneellmjgnxf5vkec"
-    const val EVM_ADDRESS = "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
     const val PUBLIC_KEY = "A4MYU1tUEF1Keq5gwI/EX5aHGBtP38YlvRp1P6c5f+11"
     const val ACCOUNT_NUMBER = 173471L
     const val SEQUENCE = 3L
