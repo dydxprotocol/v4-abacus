@@ -134,7 +134,9 @@ class OnboardingSupervisorTests {
         try {
             val io = BaseTests.testIOImplementations()
             val rest = io.rest as TestRest
-            (io.chain as TestChain).simulateWithdrawResponse = SIMULATE_WITHDRAW_RESPONSE
+            val chain = io.chain as TestChain
+            chain.simulateWithdrawResponse = SIMULATE_WITHDRAW_RESPONSE
+            chain.injectiveEvmAddresses = mapOf(INJECTIVE_ADDRESS to INJECTIVE_EVM_ADDRESS)
             val environment = AbacusMockData().v4Environment
             val localizer = BaseTests.testLocalizer(io)
             val helper = NetworkHelper(
@@ -163,12 +165,14 @@ class OnboardingSupervisorTests {
                 InternalTransferVenueState(chain_id = "osmosis-1", name = "osmosis-pool"),
             )
             rest.postedBodies.clear()
-            OnboardingSupervisor(
+            val supervisor = OnboardingSupervisor(
                 stateMachine = machine,
                 helper = helper,
                 analyticsUtils = AnalyticsUtils(),
                 configs = OnboardingConfigs(retrieveRoutes = false),
-            ).transfer(
+            )
+            injectiveAddress?.let { supervisor.retrieveInjectiveEvmAddress(it) }
+            supervisor.transfer(
                 data = "10",
                 type = field,
                 accountAddress = ACCOUNT,
@@ -240,7 +244,7 @@ class OnboardingSupervisorTests {
 
     companion object {
         private const val INJECTIVE_ADDRESS = "inj15qx9nl66pqxjh92dp367gm3z5rphzg669sh88w"
-        private const val INJECTIVE_EVM_ADDRESS = "0xa00c59ff5a080d2b954d0c75e46e22a0c371235a"
+        private const val INJECTIVE_EVM_ADDRESS = "0xa00C59fF5a080D2b954d0c75e46E22a0c371235a"
         private const val OTHER_INJECTIVE_ADDRESS = "inj14au322k9munkmx5wrchz9q30juf5wjgz2cfqku"
         private const val ACCOUNT = "dydx14zzueazeh0hj67cghhf9jypslcf9sh2n5k6art"
         private const val SOURCE = "0x1111111111111111111111111111111111111111"

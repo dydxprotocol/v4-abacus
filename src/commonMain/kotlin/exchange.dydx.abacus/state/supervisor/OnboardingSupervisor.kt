@@ -5,6 +5,7 @@ import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import exchange.dydx.abacus.output.PerpetualState
 import exchange.dydx.abacus.output.input.TransferType
 import exchange.dydx.abacus.processor.router.ChainType
+import exchange.dydx.abacus.protocols.QueryType
 import exchange.dydx.abacus.protocols.ThreadingType
 import exchange.dydx.abacus.protocols.TransactionCallback
 import exchange.dydx.abacus.protocols.TransactionType
@@ -37,7 +38,6 @@ import exchange.dydx.abacus.utils.SLIPPAGE_PERCENT
 import exchange.dydx.abacus.utils.filterNotNull
 import exchange.dydx.abacus.utils.iMapOf
 import exchange.dydx.abacus.utils.isAddressValid
-import exchange.dydx.abacus.utils.toInjectiveEvmAddress
 import exchange.dydx.abacus.utils.toJsonPrettyPrint
 import exchange.dydx.abacus.utils.toNeutronAddress
 import exchange.dydx.abacus.utils.toOsmosisAddress
@@ -82,6 +82,20 @@ internal class OnboardingSupervisor(
                     }
             }
         }
+
+    private var injectiveEvmAddresses: Map<String, String> = emptyMap()
+
+    internal fun retrieveInjectiveEvmAddress(injectiveAddress: String) {
+        if (injectiveEvmAddresses.containsKey(injectiveAddress)) return
+        helper.getOnChain(QueryType.GetInjectiveEvmAddress, injectiveAddress) { response ->
+            val evmAddress = helper.parser.asString(helper.parser.decodeJsonObject(response)?.get("evmAddress"))
+            if (evmAddress == null) {
+                Logger.e { "retrieveInjectiveEvmAddress error: $response" }
+                return@getOnChain
+            }
+            injectiveEvmAddresses = injectiveEvmAddresses + (injectiveAddress to evmAddress)
+        }
+    }
 
     override fun didSetReadyToConnect(readyToConnect: Boolean) {
         super.didSetReadyToConnect(readyToConnect)
@@ -227,7 +241,7 @@ internal class OnboardingSupervisor(
         externalAddress: String,
         includeOsmosisAndNeutron: Boolean,
     ): Map<String, String?>? {
-        val injectiveEvmAddress = injectiveAddress?.toInjectiveEvmAddress() ?: return null
+        val injectiveEvmAddress = injectiveAddress?.let { injectiveEvmAddresses[it] } ?: return null
         val dydxChainId = helper.environment.dydxChainId ?: return null
         val addresses = mutableMapOf<String, String?>(
             helper.configs.injectiveChainId() to injectiveAddress,

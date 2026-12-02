@@ -328,6 +328,7 @@ internal class StateManagerAdaptorV2(
         set(value) {
             field = value
             accounts.injectiveAddress = value
+            value?.let { onboarding.retrieveInjectiveEvmAddress(it) }
         }
 
     private val currentHeight: Int?

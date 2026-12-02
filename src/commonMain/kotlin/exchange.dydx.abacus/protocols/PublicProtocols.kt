@@ -136,6 +136,7 @@ enum class QueryType(val rawValue: String) {
     GetCurrentUnstaking("getCurrentUnstaking"),
     RewardsParams("getRewardsParams"),
     GetInjectivePublicKey("getInjectivePublicKey"),
+    GetInjectiveEvmAddress("getInjectiveEvmAddress"),
     GetWithdrawalAndTransferGatingStatus("getWithdrawalAndTransferGatingStatus"),
     GetWithdrawalCapacityByDenom("getWithdrawalCapacityByDenom");
 

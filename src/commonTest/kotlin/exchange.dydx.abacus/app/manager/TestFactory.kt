@@ -328,6 +328,7 @@ class TestChain : DYDXChainTransactionsProtocol {
     var simulateWithdrawResponse: String? = null
     var signCompliancePayload: String? = null
     var injectivePublicKeyResponse: String? = null
+    var injectiveEvmAddresses: Map<String, String> = emptyMap()
     var signInjectiveResponse: String? = null
 
     var transactionCallback: ((response: String?) -> Unit)? = null
@@ -374,6 +375,11 @@ class TestChain : DYDXChainTransactionsProtocol {
 
             QueryType.GetInjectivePublicKey -> {
                 callback(injectivePublicKeyResponse ?: dummyError)
+            }
+
+            QueryType.GetInjectiveEvmAddress -> {
+                val evmAddress = injectiveEvmAddresses[paramsInJson]
+                callback(if (evmAddress != null) """{"evmAddress":"$evmAddress"}""" else dummyError)
             }
 
             else -> {}
